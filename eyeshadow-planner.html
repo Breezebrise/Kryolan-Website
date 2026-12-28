@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Eyeshadow planner · Kryolan Shade Lab</title>
+<style>
+:root{color-scheme:light dark;--bg:#faf7f8;--card:#fffdfd;--ink:#281d29;--muted:#685967;--line:#d8c9d2;--plum:#702d58;--blush:#f2e2eb;--sheet:#f6e8e2;font:100%/1.5 system-ui,sans-serif}@media(prefers-color-scheme:dark){:root{--bg:#1b161d;--card:#241e26;--ink:#f6ecf4;--muted:#cebcca;--line:#50434f;--plum:#ecafd6;--blush:#452a3c}}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}main,header,footer{width:min(1080px,92%);margin:auto}header{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:1rem 0;border-bottom:1px solid var(--line)}a{color:var(--plum)}header a{text-decoration:none}header strong{font:1.3rem Georgia,serif}nav{display:flex;gap:1rem;flex-wrap:wrap;font-size:.9rem}h1,h2,p{margin:0}h1{font:400 clamp(2.3rem,5vw,4rem)/1.1 Georgia,serif;margin:2rem 0 .5rem;letter-spacing:-.045em}h2{font:400 1.5rem Georgia,serif}p,.muted{color:var(--muted)}.intro{max-width:70ch;margin-bottom:1.2rem}.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem;margin-bottom:1rem}.row{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}.between{justify-content:space-between}.palette{display:grid;grid-template-columns:repeat(auto-fit,minmax(102px,1fr));gap:.6rem;margin:.75rem 0}.swatch{padding:.5rem;border:1px solid var(--line);border-radius:9px;min-width:0}.swatch.active{outline:2px solid var(--plum)}.swatch label{display:block;font-size:.8rem;font-weight:650;margin-bottom:.3rem}.swatch input[type=color]{display:block;width:100%;height:42px;padding:2px;border:0;background:transparent;cursor:pointer}.swatch input[type=text]{width:100%;border:0;background:none;color:var(--ink);font:.83rem ui-monospace,monospace;padding:4px;text-align:center}.swatch button{width:100%;font-size:.75rem;padding:.25rem;margin-top:.2rem}button,select,input[type=file]{font:inherit;font-size:.9rem;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:.55rem .8rem;cursor:pointer}button.primary,button[aria-pressed=true]{background:var(--blush);border-color:var(--plum);color:var(--plum);font-weight:650}button:hover{border-color:var(--plum)}button:disabled{opacity:.45;cursor:not-allowed}:focus-visible{outline:2px solid var(--plum);outline-offset:3px}.small{font-size:.82rem}.preview{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:1rem;align-items:center}.eye{width:100%;height:auto;display:block;background:var(--sheet);border-radius:8px}.hero-eye{max-height:260px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.7rem;margin-top:.8rem}.tile{text-align:left;padding:.45rem;display:grid;gap:.35rem;min-width:0}.tile strong{font-size:.88rem}.tile .small{color:var(--muted);font-size:.72rem;font-weight:400}.tile[aria-pressed=true]{outline:2px solid var(--plum);outline-offset:1px}.tile svg{pointer-events:none}.filters{margin:1rem 0 .4rem}.legend{display:grid;gap:.35rem;margin:.65rem 0}.legend div{display:flex;gap:.5rem;align-items:center;font-size:.83rem}.dot{width:16px;height:16px;border-radius:50%;border:1px solid #8887;flex:none}details{font-size:.9rem;margin-top:.8rem}summary{cursor:pointer;color:var(--plum);font-weight:600}#sampleCanvas{max-width:100%;max-height:280px;width:auto;height:auto;cursor:crosshair;display:block;margin:.6rem 0;border-radius:8px}#sampleCanvas[hidden]{display:none}input[type=file]{max-width:100%}.saved{display:flex;gap:.6rem;flex-wrap:wrap}.saved>div{display:flex;gap:.2rem}.status{min-height:1.3em;color:var(--muted);font-size:.82rem}footer{font-size:.8rem;color:var(--muted);padding:1rem 0 2rem}@media(max-width:570px){.preview{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:.8rem}.palette{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style></head><body>
+<header><strong><a href="./">Kryolan Shade Lab</a></strong><nav><a href="eye-shapes.html">Eye shape guide</a><a href="./#/shades">Shade finder</a><a href="olive.html">Olive skin</a></nav></header>
+<main><h1>Eyeshadow planner</h1><p class="intro">Pick the colors in your palette. Compare the same shades on different placements, or randomize your next look. All illustrations are original schematic eye outlines.</p>
+<section class="panel" aria-labelledby="paletteTitle"><div class="row between"><h2 id="paletteTitle">1. Your colors</h2><div class="row"><button id="add">+ Color</button><button id="remove">− Color</button><button id="reset">Reset</button></div></div>
+<p class="small">Choose 2–5 colors. Edit the swatch or hex value. The palette order determines the role; shuffle to try different assignments.</p><div class="palette" id="palette"></div>
+<div class="row"><button id="dropper">Eyedropper</button><button id="shuffle">Shuffle colors</button><button id="sort">Order by lightness</button></div><details id="photo"><summary>Pick colors from a palette photo</summary><p class="small">Choose a swatch slot, upload a photo, then tap a pixel. Photos stay in your browser.</p><input id="upload" type="file" accept="image/*" aria-label="Upload palette photo"><canvas id="sampleCanvas" hidden aria-label="Palette photo for color sampling"></canvas></details><p id="status" class="status" role="status"></p></section>
+<section class="panel"><div class="row between"><h2>2. Your look</h2><div class="row"><button class="primary" id="random">Random look</button><button id="randomAll">Random look + colors</button></div></div>
+<div class="row filters"><label for="eyeShape">Eye outline</label><select id="eyeShape"><option value="almond">Almond</option><option value="round">Round</option><option value="hooded">Hooded</option><option value="mono">Monolid</option><option value="down">Downturned</option><option value="up">Upturned</option></select><label for="tone">Skin</label><select id="tone"><option value="#f6e8e2">Fair</option><option value="#e7bfa9">Light</option><option value="#c28d6c">Medium</option><option value="#955f4b">Deep</option><option value="#694435">Rich deep</option><option value="#ffffff">Blank chart</option></select><label for="finish">Edges</label><select id="finish"><option value="soft">Soft blend</option><option value="map">Placement map</option></select></div>
+<div class="preview"><div id="bigEye"></div><div><h2 id="lookName"></h2><p id="lookNote"></p><div id="legend" class="legend"></div><div class="row"><button id="save">Save look</button><button id="download">Export SVG</button></div></div></div></section>
+<section aria-labelledby="galleryTitle"><div class="row between"><h2 id="galleryTitle">3. Compare placements</h2><span id="count" class="small muted"></span></div><div class="row filters" id="families" role="group" aria-label="Filter styles"></div><div id="gallery" class="grid"></div></section>
+<section class="panel" style="margin-top:1.2rem"><h2>Saved looks</h2><p class="small">Stored in this browser only.</p><div id="saved" class="saved"></div></section>
+</main><footer>Independent, fan-made makeup guide. Previews are placement diagrams, not predictions of product pigmentation or appearance on skin. Style labels are browsing aids; techniques overlap.</footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const roles=['Lid / base','Transition','Depth','Accent','Definition'];
+const defaults=['#d8b3c7','#a27b96','#55405f','#ead6ea','#33283b'];
+// Original paths in an abstract 280 x 150 coordinate system. Inner corner is left.
+const P={
+ full:'M33 86 Q72 36 134 42 Q194 41 247 76 Q211 96 155 77 Q81 63 33 86Z',
+ lid:'M35 88 Q80 53 140 53 Q203 53 244 78 Q194 90 144 77 Q80 68 35 88Z',
+ crease:'M36 83 Q83 25 145 36 Q211 35 249 75 Q203 51 144 49 Q81 46 36 83Z',
+ outer:'M141 53 Q195 38 256 67 Q244 92 208 90 Q182 72 141 53Z',
+ wing:'M157 54 Q217 39 265 42 Q251 71 232 81 Q202 78 157 54Z',
+ inner:'M31 87 Q48 49 92 46 Q121 57 124 73 Q75 70 31 87Z',
+ center:'M99 80 Q94 53 122 43 Q157 40 171 72 Q150 89 99 80Z',
+ spotlight:'M112 78 Q110 50 135 44 Q158 48 161 78 Q137 85 112 78Z',
+ lash:'M34 87 Q115 53 245 79 Q197 79 147 75 Q80 66 34 87Z',
+ lower:'M34 89 Q125 128 245 80 Q191 119 141 121 Q81 120 34 89Z',
+ lowerOuter:'M136 112 Q208 112 249 78 Q229 121 174 127 Q151 126 136 112Z',
+ aegyo:'M45 101 Q113 130 185 108 Q143 137 86 128 Q59 122 45 101Z',
+ tear:'M26 86 Q39 75 53 84 L54 99 Q36 103 26 86Z',
+ hook:'M152 47 Q220 34 252 68 Q259 87 224 94 Q199 88 207 74 Q201 57 152 47Z',
+ socket:'M37 83 Q75 26 137 29 Q204 28 250 72 L232 86 Q198 44 138 43 Q80 43 37 83Z',
+ cut:'M35 88 Q78 49 133 47 Q192 46 242 76 Q191 90 144 77 Q80 69 35 88Z',
+ half:'M35 88 Q80 49 139 47 Q155 49 164 62 L153 80 Q82 65 35 88Z',
+ double:'M46 76 Q82 34 137 33 Q198 34 244 66 L237 72 Q190 43 137 43 Q83 42 46 76Z',
+ graphic:'M49 71 Q103 25 166 39 L250 57 L232 64 L165 47 Q104 34 49 71Z',
+ reverse:'M32 92 Q104 129 174 107 Q224 95 259 72 Q245 115 176 130 Q87 142 32 92Z',
+ down:'M148 60 Q215 54 250 91 L257 111 Q214 102 188 85Z',
+ lowerInner:'M32 88 Q61 103 114 111 L103 122 Q57 117 32 88Z',
+ outerTip:'M185 61 L264 43 Q244 82 221 88 Q202 81 185 61Z',
+ innerTip:'M28 88 L62 52 Q85 47 96 63 Q56 75 28 88Z',
+ high:'M65 43 Q133 7 210 37 Q133 24 65 43Z'
+};
+// Layers are painted in order, using palette role indices. Last flag marks an intentionally crisp edge.
+const look=(name,family,note,layers)=>({name,family,note,layers});
+const looks=[
+look('Halo eye','Western glam','Depth at both corners; a bright center over the iris.',[['crease',1],['inner',2],['outer',2],['center',0],['spotlight',3],['lowerOuter',1]]),
+look('Smoky outer V','Western glam','A sideways V concentrates depth at the outer lash line and crease.',[['full',1],['lid',0],['hook',2],['outerTip',4],['lowerOuter',2]]),
+look('Half cut crease','Western glam','A crisp inner lid ends in a blended outer corner.',[['crease',1],['outer',2],['half',0,1],['outerTip',4]]),
+look('Full cut crease','Western glam','A continuous carved arc separates the lid from the crease.',[['socket',1],['crease',2],['cut',0,1],['tear',3]]),
+look('Double cut crease','Western glam','Two carved arcs with a narrow strip between them.',[['socket',1],['double',2,1],['cut',0,1],['lash',4,1]]),
+look('Halo cut crease','Western glam','A crisp spotlight framed by deep inner and outer corners.',[['crease',1],['inner',2],['outer',2],['center',0,1],['spotlight',3,1]]),
+look('Classic smoky eye','Western glam','Darkest along the lashes, gradually lighter up the lid.',[['full',1],['lid',0],['lash',2],['lash',4],['lower',2]]),
+look('Graphic crease','Western glam','A floating colored line above the natural lid.',[['lid',0],['graphic',2,1],['outerTip',4,1]]),
+look('Reverse smoky eye','Western glam','Keep the upper lid soft and concentrate drama below.',[['lid',0],['reverse',2],['lowerOuter',4],['tear',3]]),
+look('Lifted cat eye','Liner shapes','Depth and definition extend upward from the outer corner.',[['lid',0],['crease',1],['wing',2],['outerTip',4,1]]),
+look('Puppy liner','Liner shapes','Follow the outer lash line downward for a softer drooping tail.',[['lid',0],['down',2],['lowerOuter',1],['down',4,1]]),
+look('Elongated siren eye','Liner shapes','Stretch both corners and keep the central lid relatively light.',[['lid',0],['innerTip',2],['wing',2],['innerTip',4,1],['outerTip',4,1]]),
+look('Douyin-inspired doll eye','Douyin-inspired','A rounded lid, bright center and defined lower lash area.',[['full',1],['lid',0],['center',3],['outer',2],['aegyo',0],['lowerOuter',2]]),
+look('Aegyo-sal emphasis','Douyin-inspired','Highlight the lower-eye roll and shade its lower boundary.',[['lid',0],['lower',1],['aegyo',3,1],['lowerOuter',2],['tear',3]]),
+look('Downturned smoky eye','Douyin-inspired','Outer shadow follows a downward angle with soft lower depth.',[['lid',0],['crease',1],['down',2],['lowerOuter',2],['aegyo',3]]),
+look('Soft peach blossom','Douyin-inspired','A diffuse colored wash around the inner and outer eye.',[['full',1],['inner',0],['outer',0],['lower',1],['tear',3]]),
+look('Fox eye','Douyin-inspired','A lifted narrow outer wedge and elongated inner corner.',[['lid',0],['wing',1],['outerTip',2,1],['innerTip',4,1]]),
+look('Faux double eyelid','Douyin-inspired','An arc of depth creates an apparent lid fold.',[['lid',0],['socket',2],['cut',3,1]]),
+look('Shift back','Placement basics','Concentrate the strongest color toward the outer half.',[['lid',0],['outer',1],['outerTip',2],['lowerOuter',2]]),
+look('Shift forward','Placement basics','Bring depth toward the inner half of the lid.',[['lid',0],['inner',1],['innerTip',2],['lowerInner',2]]),
+look('Segmented','Placement basics','Separate inner and outer color blocks with a light middle.',[['inner',2],['outer',1],['center',0],['spotlight',3]]),
+look('Inverted hook','Placement basics','Wrap depth around the outer edge and back into the crease.',[['lid',0],['crease',1],['hook',2],['lowerOuter',2]]),
+look('Flat application','Placement basics','One main color covers the lid, with a soft edge.',[['full',1],['lid',0]]),
+look('Gradient','Placement basics','Blend progressively from deep lash roots to a lighter crease.',[['full',0],['lid',1],['lash',2],['lower',1]]),
+look('European-style socket','Placement basics','Define a rounded socket contour while preserving a lighter lid.',[['socket',2],['crease',1],['cut',0],['high',3]]),
+look('Retro Japanese smoky eye','Retro Japanese-inspired','Smudged charcoal-like depth encircles the eye, with a bright inner corner.',[['full',1],['outer',2],['lash',4],['lower',2],['tear',3]]),
+look('Y2K frosted lid','Retro Japanese-inspired','A bright reflective lid with a contrasting dark outer lash line.',[['full',1],['lid',0],['center',3],['outerTip',2],['lowerOuter',2]]),
+look('Inner-corner spotlight','Creative','A small bright point pulls the focus to the tear duct.',[['lid',0],['outer',2],['inner',1],['tear',3,1]]),
+look('Two-tone split lid','Creative','Contrasting colors on opposite sides of the lid.',[['inner',0,1],['outer',2,1],['center',1]]),
+look('Floating wing','Creative','A sharply lifted shape with a floating accent.',[['lid',0],['wing',2,1],['graphic',3,1],['outerTip',4,1]])
+];
+const shapes={
+ almond:{top:'M34 88 Q132 33 246 80',bottom:'M246 80 Q140 135 34 88',fold:'M46 70 Q136 22 235 63'},
+ round:{top:'M34 88 Q137 8 246 80',bottom:'M246 80 Q140 153 34 88',fold:'M45 55 Q136 5 235 51'},
+ hooded:{top:'M34 88 Q132 45 246 80',bottom:'M246 80 Q140 134 34 88',fold:'M44 76 Q137 48 236 72'},
+ mono:{top:'M34 88 Q132 47 246 80',bottom:'M246 80 Q140 129 34 88',fold:''},
+ down:{top:'M34 79 Q132 25 246 92',bottom:'M246 92 Q140 138 34 79',fold:'M45 62 Q136 15 235 75'},
+ up:{top:'M34 95 Q132 32 246 68',bottom:'M246 68 Q140 132 34 95',fold:'M46 77 Q136 21 235 51'}
+};
+let colors=defaults.slice(0,3), active=0, family='All',selected=0,serial=0;
+const validHex=v=>/^#[0-9a-f]{6}$/i.test(v);
+const roleColor=i=>colors[i]||colors[i===3?0:colors.length-1];
+function chart(l,hero=false){
+ const uid='eye'+(++serial),s=shapes[$('eyeShape').value],skin=$('tone').value,map=$('finish').value==='map';
+ const rgb=skin.match(/.{2}/g); const dark=parseInt(skin.slice(1,3),16)<165,ink=dark?'#f9e9e5':'#382c36';
+ const eyePath=s.top+' '+s.bottom.slice(s.bottom.indexOf('Q'))+'Z';
+ const offsets={almond:[0,1],round:[-3,1.12],hooded:[8,.86],mono:[9,.84],down:[0,1],up:[0,1]};
+ const [dy,sy]=offsets[$('eyeShape').value],skew=$('eyeShape').value==='down'?3.5:$('eyeShape').value==='up'?-3.5:0;
+ const markup=l.layers.map(([key,i,crisp])=>'<path d="'+P[key]+'" fill="'+roleColor(i)+'" opacity="'+(map?.87:crisp?.94:.79)+'"'+(!map&&!crisp?' filter="url(#'+uid+'b)"':'')+(map?' stroke="'+ink+'" stroke-width=".65" stroke-dasharray="2 2"':'')+'/>').join('');
+ return '<svg xmlns="http://www.w3.org/2000/svg" class="eye '+(hero?'hero-eye':'')+'" viewBox="0 0 280 150" role="img" aria-label="'+l.name+' placement, inner corner left"><defs><filter id="'+uid+'b" x="-25%" y="-40%" width="150%" height="180%"><feGaussianBlur stdDeviation="4"/></filter><clipPath id="'+uid+'c"><path d="'+eyePath+'"/></clipPath></defs><rect width="280" height="150" fill="'+skin+'"/><g transform="translate(0 '+dy+') skewY('+skew+') scale(1 '+sy+')">'+markup+'</g><path d="'+eyePath+'" fill="#fffaf8"/><g clip-path="url(#'+uid+'c)"><circle cx="139" cy="83" r="27" fill="none" stroke="#382c36" stroke-width="1.4"/><circle cx="139" cy="83" r="10" fill="none" stroke="#382c36" stroke-width="1.1"/></g><g fill="none" stroke="'+ink+'" stroke-linecap="round" stroke-linejoin="round"><path d="'+s.top+'" stroke-width="2.5"/><path d="'+s.bottom+'" stroke-width="1.5"/>'+(s.fold?'<path d="'+s.fold+'" stroke-width="1" opacity=".65"/>':'')+'<path d="M49 25 Q136 1 224 23" opacity=".42" stroke-width="1.1"/></g></svg>';
+}
+function status(t){$('status').textContent=t}
+function palette(){
+ $('palette').innerHTML=colors.map((c,i)=>'<div class="swatch '+(i===active?'active':'')+'"><label for="color'+i+'">'+roles[i]+'</label><input id="color'+i+'" type="color" value="'+c+'" aria-label="'+roles[i]+' color"><input id="hex'+i+'" type="text" maxlength="7" value="'+c+'" aria-label="'+roles[i]+' hex"><button type="button" data-slot="'+i+'" aria-pressed="'+(i===active)+'">'+(i===active?'Sampling here':'Sample here')+'</button></div>').join('');
+ colors.forEach((c,i)=>{
+ $('color'+i).oninput=e=>{colors[i]=e.target.value;$('hex'+i).value=colors[i];render()};
+ $('hex'+i).onchange=e=>{let v=e.target.value.trim();if(!v.startsWith('#'))v='#'+v;if(validHex(v)){colors[i]=v.toLowerCase();$('color'+i).value=colors[i];render()}else{status('Enter a six-digit hex color, for example #a27b96.');e.target.value=colors[i]}};
+ });
+ $('palette').querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{active=Number(b.dataset.slot);palette();status('Sampling into '+roles[active]+'.')});
+ $('add').disabled=colors.length>=5;$('remove').disabled=colors.length<=2;
+}
+const families=['All','Western glam','Douyin-inspired','Liner shapes','Placement basics','Retro Japanese-inspired','Creative'];
+function available(){return looks.map((l,i)=>i).filter(i=>family==='All'||looks[i].family===family)}
+function render(){
+ const l=looks[selected];$('bigEye').innerHTML=chart(l,true);$('lookName').textContent=l.name;$('lookNote').textContent=l.note;
+ $('legend').innerHTML=[...new Set(l.layers.map(x=>x[1]))].sort().map(i=>'<div><span class="dot" style="background:'+roleColor(i)+'"></span>'+roles[i]+' · '+roleColor(i)+(i>=colors.length?' (reused)':'')+'</div>').join('');
+ $('families').innerHTML=families.map(f=>'<button type="button" data-family="'+f+'" aria-pressed="'+(f===family)+'">'+f+'</button>').join('');
+ $('families').querySelectorAll('button').forEach(b=>b.onclick=()=>{family=b.dataset.family;if(!available().includes(selected))selected=available()[0];render()});
+ const items=available();$('count').textContent=items.length+' looks';
+ $('gallery').innerHTML=items.map(i=>'<button class="tile" type="button" data-look="'+i+'" aria-pressed="'+(i===selected)+'">'+chart(looks[i])+'<strong>'+looks[i].name+'</strong><span class="small">'+looks[i].family+'</span></button>').join('');
+ $('gallery').querySelectorAll('button').forEach(b=>b.onclick=()=>{selected=Number(b.dataset.look);render();$('bigEye').scrollIntoView({block:'nearest',behavior:'smooth'})});
+}
+function setColor(c){if(!validHex(c))return;colors[active]=c;palette();render();status('Sampled '+c+' into '+roles[active]+'.')}
+$('add').onclick=()=>{if(colors.length<5){colors.push(defaults[colors.length]);palette();render()}};
+$('remove').onclick=()=>{if(colors.length>2){colors.pop();active=Math.min(active,colors.length-1);palette();render()}};
+$('reset').onclick=()=>{colors=defaults.slice(0,3);active=0;palette();render()};
+function shuffle(){for(let i=colors.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[colors[i],colors[j]]=[colors[j],colors[i]]}palette()}
+$('shuffle').onclick=()=>{shuffle();render()};
+const luminance=c=>[1,3,5].reduce((sum,k,i)=>sum+parseInt(c.slice(k,k+2),16)*[.2126,.7152,.0722][i],0);
+$('sort').onclick=()=>{colors.sort((a,b)=>luminance(b)-luminance(a));palette();render()};
+function randomize(){const a=available().filter(i=>i!==selected);if(a.length)selected=a[Math.floor(Math.random()*a.length)];render()}
+$('random').onclick=randomize;$('randomAll').onclick=()=>{shuffle();randomize()};
+['eyeShape','tone','finish'].forEach(id=>$(id).onchange=render);
+$('dropper').onclick=async()=>{if(!window.EyeDropper){$('photo').open=true;status('Screen eyedropper is unavailable in this browser. Upload a photo instead.');return}try{const r=await new EyeDropper().open();setColor(r.sRGBHex)}catch(e){status('Eyedropper canceled. You can also use a photo.')}};
+const canvas=$('sampleCanvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});let photoVersion=0;
+$('upload').onchange=e=>{const file=e.target.files[0];if(!file)return;const version=++photoVersion,url=URL.createObjectURL(file),im=new Image();im.onload=()=>{if(version===photoVersion){const scale=Math.min(1,1200/Math.max(im.width,im.height));canvas.width=Math.max(1,Math.round(im.width*scale));canvas.height=Math.max(1,Math.round(im.height*scale));ctx.drawImage(im,0,0,canvas.width,canvas.height);canvas.hidden=false;status('Tap a color in your photo.')}URL.revokeObjectURL(url)};im.onerror=()=>{URL.revokeObjectURL(url);if(version===photoVersion)status('This image could not be opened.')};im.src=url};
+canvas.onclick=e=>{const r=canvas.getBoundingClientRect();const x=Math.max(0,Math.min(canvas.width-1,Math.floor((e.clientX-r.left)*canvas.width/r.width))),y=Math.max(0,Math.min(canvas.height-1,Math.floor((e.clientY-r.top)*canvas.height/r.height)));const p=ctx.getImageData(x,y,1,1).data;setColor('#'+Array.from(p.slice(0,3),v=>v.toString(16).padStart(2,'0')).join(''))};
+let saved=[];try{const v=JSON.parse(localStorage.getItem('ksl-eye-planner-v1')||'[]');if(Array.isArray(v))saved=v.filter(x=>x&&Number.isInteger(x.i)&&looks[x.i]&&Array.isArray(x.c)&&x.c.length>=2&&x.c.length<=5&&x.c.every(validHex)&&Object.hasOwn(shapes,x.shape)&&['soft','map'].includes(x.finish)&&[...$('tone').options].some(o=>o.value===x.tone)).slice(0,30)}catch(e){}
+function persist(){try{localStorage.setItem('ksl-eye-planner-v1',JSON.stringify(saved))}catch(e){status('Browser storage unavailable; saved looks will last only until this page closes.')}}
+function showSaved(){const el=$('saved');el.replaceChildren();if(!saved.length){el.textContent='No saved looks yet.';return}saved.forEach((s,i)=>{const d=document.createElement('div'),b=document.createElement('button'),x=document.createElement('button');b.textContent=looks[s.i].name;b.onclick=()=>{selected=s.i;colors=s.c.slice();active=0;family='All';$('eyeShape').value=s.shape;$('tone').value=s.tone;$('finish').value=s.finish;palette();render()};x.textContent='×';x.setAttribute('aria-label','Remove '+looks[s.i].name);x.onclick=()=>{saved.splice(i,1);persist();showSaved()};d.append(b,x);el.append(d)})}
+$('save').onclick=()=>{saved.unshift({i:selected,c:colors.slice(),shape:$('eyeShape').value,tone:$('tone').value,finish:$('finish').value});saved=saved.slice(0,30);persist();showSaved()};
+$('download').onclick=()=>{const svg=$('bigEye').querySelector('svg').cloneNode(true);svg.setAttribute('width','840');svg.setAttribute('height','450');const blob=new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=looks[selected].name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+palette();render();showSaved();
+</script></body></html>
