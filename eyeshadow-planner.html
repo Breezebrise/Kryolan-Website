@@ -6,11 +6,11 @@
 <header><strong><a href="./">Kryolan Shade Lab</a></strong><nav><a href="eye-shapes.html">Eye shape guide</a><a href="./#/shades">Shade finder</a><a href="olive.html">Olive skin</a></nav></header>
 <main><h1>Eyeshadow planner</h1><p class="intro">Pick the colors in your palette. Compare the same shades on different placements, or randomize your next look. All illustrations are original schematic eye outlines.</p>
 <section class="panel" aria-labelledby="paletteTitle"><div class="row between"><h2 id="paletteTitle">1. Your colors</h2><div class="row"><button id="add">+ Color</button><button id="remove">− Color</button><button id="reset">Reset</button></div></div>
-<p class="small">Choose 2–5 colors. Edit the swatch or hex value. The palette order determines the role; shuffle to try different assignments.</p><div class="palette" id="palette"></div>
+<p class="small">Choose 2–5 shadow colors plus an independent liner color. Edit the swatch or hex value. The palette order determines the role; shuffle to try different assignments.</p><div class="palette" id="palette"></div>
 <div class="row"><button id="dropper">Eyedropper</button><button id="shuffle">Shuffle colors</button><button id="sort">Order by lightness</button></div><details id="photo"><summary>Pick colors from a palette photo</summary><p class="small">Choose a swatch slot, upload a photo, then tap a pixel. Photos stay in your browser.</p><input id="upload" type="file" accept="image/*" aria-label="Upload palette photo"><canvas id="sampleCanvas" hidden aria-label="Palette photo for color sampling"></canvas></details><p id="status" class="status" role="status"></p></section>
-<section class="panel"><div class="row between"><h2>2. Your look</h2><div class="row"><button class="primary" id="random">Random look</button><button id="randomAll">Random look + colors</button></div></div>
+<section class="panel"><div class="row between"><h2>2. Your look</h2><div class="row"><button class="primary" id="random">Random look</button><button id="randomAll">Random look + colors</button><button id="randomCombo">Random shadow + liner</button></div></div>
 <div class="row filters"><label for="eyeShape">Eye outline</label><select id="eyeShape"><option value="almond">Almond</option><option value="round">Round</option><option value="hooded">Hooded</option><option value="mono">Monolid</option><option value="down">Downturned</option><option value="up">Upturned</option></select><label for="tone">Skin</label><select id="tone"><option value="#f6e8e2">Fair</option><option value="#e7bfa9">Light</option><option value="#c28d6c">Medium</option><option value="#955f4b">Deep</option><option value="#694435">Rich deep</option><option value="#ffffff">Blank chart</option></select><label for="finish">Edges</label><select id="finish"><option value="soft">Soft blend</option><option value="map">Placement map</option></select></div>
-<div class="preview"><div id="bigEye"></div><div><h2 id="lookName"></h2><p id="lookNote"></p><div id="legend" class="legend"></div><div class="row"><button id="save">Save look</button><button id="download">Export SVG</button></div></div></div></section>
+<div class="row filters"><label for="linerStyle">Eyeliner</label><select id="linerStyle"></select><label for="linerColor">Color</label><input type="color" id="linerColor" value="#33283b" aria-label="Eyeliner color"><button id="randomLiner">Random liner</button><label><input id="linerOnly" type="checkbox"> Liner only</label></div><div class="preview"><div id="bigEye"></div><div><h2 id="lookName"></h2><p id="lookNote"></p><div id="legend" class="legend"></div><div class="row"><button id="save">Save look</button><button id="download">Export SVG</button></div></div></div></section>
 <section aria-labelledby="galleryTitle"><div class="row between"><h2 id="galleryTitle">3. Compare placements</h2><span id="count" class="small muted"></span></div><div class="row filters" id="families" role="group" aria-label="Filter styles"></div><div id="gallery" class="grid"></div></section>
 <section class="panel" style="margin-top:1.2rem"><h2>Saved looks</h2><p class="small">Stored in this browser only.</p><div id="saved" class="saved"></div></section>
 </main><footer>Independent, fan-made makeup guide. Previews are placement diagrams, not predictions of product pigmentation or appearance on skin. Style labels are browsing aids; techniques overlap.</footer>
@@ -81,6 +81,60 @@ look('Inner-corner spotlight','Creative','A small bright point pulls the focus t
 look('Two-tone split lid','Creative','Contrasting colors on opposite sides of the lid.',[['inner',0,1],['outer',2,1],['center',1]]),
 look('Floating wing','Creative','A sharply lifted shape with a floating accent.',[['lid',0],['wing',2,1],['graphic',3,1],['outerTip',4,1]])
 ];
+// Extra placement studies based on common techniques; all paths are newly constructed.
+looks.push(
+look('Upper and lower spotlight','Douyin-inspired','Frame the iris with a brighter center above and below, keeping both corners deeper.',[['full',0],['lower',0],['inner',1],['outer',2],['center',3],['aegyo',3],['lowerOuter',2],['tear',4]]),
+look('Soft ring gradient','Douyin-inspired','Build a broad base around the eye and a narrower midtone ring, then brighten the center.',[['full',0],['lower',0],['lid',1],['lower',1],['lash',2],['spotlight',3],['aegyo',3],['tear',3]]),
+look('Contrast-colored liner','Creative','Place a contrasting lid color against a thin colored lash border.',[['full',0],['lid',1],['center',1],['lash',2,1],['lowerOuter',2],['aegyo',1]]),
+look('Lower-center shimmer','Douyin-inspired','Keep the upper lid muted and concentrate the accent just below the iris.',[['full',0],['outer',1],['lash',2],['lowerOuter',2],['aegyo',3,1],['tear',3]]),
+look('Smoky halo ring','Retro Japanese-inspired','Connect smoky corners to the lower lid with a brighter central lid.',[['full',0],['inner',2],['outer',2],['lower',1],['center',3],['aegyo',3],['lowerOuter',2]])
+);
+const liners=[
+ ['auto','As designed','Keep the original shadow definition.'],
+ ['none','No added liner','Show the shadow without a separate liner.'],
+ ['natural','Natural commuter wing','Small tapered wing following the natural upper lash curve; softly shaded lower outer edge.'],
+ ['korean','Korean straight extension','Thin horizontal tail with a separated lower outer line.'],
+ ['triangle','Broad triangular wing','A wider, straight-edged wedge with lower outer definition.'],
+ ['round','Rounded wraparound','Thicker outer border joining upper and lower lash lines.'],
+ ['puppy','Soft drooping puppy liner','Short rounded tail that follows the outer eye downward.'],
+ ['brownwing','Soft triangular wing','A softly shaded, compact outer triangle.'],
+ ['cat','Lifted cat wing','Pointed tail lifted above the outer corner.'],
+ ['siren','Siren / double-ended','Extended outer wing and a small pointed inner corner.'],
+ ['tight','Thin lash definition','A fine line following the upper lashes only.'],
+ ['retro','Retro smoky ring','Smudged upper and lower lash definition with heavier outer depth.'],
+ ['graphic','Floating graphic wing','Detached line above the outer wing.']
+];
+const linerNames=Object.fromEntries(liners.map(([id,name])=>[id,name]));
+$('linerStyle').innerHTML=liners.map(([id,name])=>'<option value="'+id+'">'+name+'</option>').join('');
+// Split the actual quadratic eye boundary so liner hugs every supported outline.
+function quadPart(path,a,b){
+ const [x0,y0,x1,y1,x2,y2]=path.match(/-?\d+(?:\.\d+)?/g).map(Number);
+ const point=t=>[(1-t)**2*x0+2*(1-t)*t*x1+t*t*x2,(1-t)**2*y0+2*(1-t)*t*y1+t*t*y2];
+ const start=point(a),end=point(b),control=[start[0]+(b-a)*((1-a)*(x1-x0)+a*(x2-x1)),start[1]+(b-a)*((1-a)*(y1-y0)+a*(y2-y1))];
+ return 'M'+start.join(' ')+' Q'+control.join(' ')+' '+end.join(' ');
+}
+function linerMarkup(s,uid,mode,color){
+ if(mode==='auto'||mode==='none'||!Object.hasOwn(linerNames,mode))return '';
+ const [ix,iy,,,ox,oy]=s.top.match(/-?\d+(?:\.\d+)?/g).map(Number);
+ const start=quadPart(s.top,.54,1);
+ const stroke=(d,w,opacity=1,soft=false)=>'<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+w+'" opacity="'+opacity+'" stroke-linecap="round" stroke-linejoin="round"'+(soft?' filter="url(#'+uid+'b)"':'')+'/>';
+ const fill=(d,opacity=1,soft=false)=>'<path d="'+d+'" fill="'+color+'" opacity="'+opacity+'"'+(soft?' filter="url(#'+uid+'b)"':'')+'/>';
+ const wedge=(dx,dy,h)=>'M'+(ox-47)+' '+(oy-14)+' Q'+(ox-18)+' '+(oy-6-h)+' '+(ox+dx)+' '+(oy+dy)+' Q'+(ox+6)+' '+(oy+4)+' '+(ox-16)+' '+(oy-4)+'Z';
+ const lower=quadPart(s.bottom,.04,.63),upper=stroke(s.top,3.4),outer=stroke(start,4.7),thin=stroke(s.top,2);
+ const inner=fill('M'+(ix+19)+' '+(iy-8)+' L'+(ix-9)+' '+(iy+3)+' L'+(ix+17)+' '+(iy+3)+'Z');
+ if(mode==='tight')return thin;
+ if(mode==='natural')return upper+fill(wedge(15,-3,3))+stroke(lower,3,.55,true);
+ if(mode==='korean')return upper+fill(wedge(24,-11,3))+stroke(quadPart(s.bottom,.08,.55),3,.62,true);
+ if(mode==='triangle')return upper+fill(wedge(26,-13,12))+stroke(lower,3.8,.85)+inner;
+ if(mode==='round')return upper+outer+stroke(s.bottom,3.2)+stroke('M'+(ox-9)+' '+(oy-7)+' Q'+(ox+13)+' '+oy+' '+(ox-11)+' '+(oy+9),6)+inner;
+ if(mode==='puppy')return upper+stroke('M'+(ox-18)+' '+(oy-6)+' Q'+(ox+5)+' '+(oy+5)+' '+(ox+6)+' '+(oy+15),5,.83)+stroke(lower,4,.75,true);
+ if(mode==='brownwing')return upper+fill(wedge(12,-9,8),.86)+fill(wedge(12,-9,8),.45,true);
+ if(mode==='cat')return upper+fill(wedge(24,-25,7));
+ if(mode==='siren')return thin+fill(wedge(26,-17,5))+inner+stroke(quadPart(s.bottom,0,.35),2.5);
+ if(mode==='retro')return stroke(s.top,9,.65,true)+stroke(s.bottom,8,.65,true)+outer+stroke(s.bottom,2.7)+fill(wedge(12,-9,4))+inner;
+ if(mode==='graphic')return upper+fill(wedge(22,-22,5))+stroke('M'+(ox-65)+' '+(oy-30)+' Q'+(ox-25)+' '+(oy-43)+' '+(ox+19)+' '+(oy-28),2.7);
+ return '';
+}
 const shapes={
  almond:{top:'M34 88 Q132 33 246 80',bottom:'M246 80 Q140 135 34 88',fold:'M46 70 Q136 22 235 63'},
  round:{top:'M34 88 Q137 8 246 80',bottom:'M246 80 Q140 153 34 88',fold:'M45 55 Q136 5 235 51'},
@@ -98,8 +152,9 @@ function chart(l,hero=false){
  const eyePath=s.top+' '+s.bottom.slice(s.bottom.indexOf('Q'))+'Z';
  const offsets={almond:[0,1],round:[-3,1.12],hooded:[8,.86],mono:[9,.84],down:[0,1],up:[0,1]};
  const [dy,sy]=offsets[$('eyeShape').value],skew=$('eyeShape').value==='down'?3.5:$('eyeShape').value==='up'?-3.5:0;
- const markup=l.layers.map(([key,i,crisp])=>'<path d="'+P[key]+'" fill="'+roleColor(i)+'" opacity="'+(map?.87:crisp?.94:.79)+'"'+(!map&&!crisp?' filter="url(#'+uid+'b)"':'')+(map?' stroke="'+ink+'" stroke-width=".65" stroke-dasharray="2 2"':'')+'/>').join('');
- return '<svg xmlns="http://www.w3.org/2000/svg" class="eye '+(hero?'hero-eye':'')+'" viewBox="0 0 280 150" role="img" aria-label="'+l.name+' placement, inner corner left"><defs><filter id="'+uid+'b" x="-25%" y="-40%" width="150%" height="180%"><feGaussianBlur stdDeviation="4"/></filter><clipPath id="'+uid+'c"><path d="'+eyePath+'"/></clipPath></defs><rect width="280" height="150" fill="'+skin+'"/><g transform="translate(0 '+dy+') skewY('+skew+') scale(1 '+sy+')">'+markup+'</g><path d="'+eyePath+'" fill="#fffaf8"/><g clip-path="url(#'+uid+'c)"><circle cx="139" cy="83" r="27" fill="none" stroke="#382c36" stroke-width="1.4"/><circle cx="139" cy="83" r="10" fill="none" stroke="#382c36" stroke-width="1.1"/></g><g fill="none" stroke="'+ink+'" stroke-linecap="round" stroke-linejoin="round"><path d="'+s.top+'" stroke-width="2.5"/><path d="'+s.bottom+'" stroke-width="1.5"/>'+(s.fold?'<path d="'+s.fold+'" stroke-width="1" opacity=".65"/>':'')+'<path d="M49 25 Q136 1 224 23" opacity=".42" stroke-width="1.1"/></g></svg>';
+ const mode=$('linerStyle').value, linerColor=$('linerColor').value, only=$('linerOnly').checked;
+ const markup=(only?[]:l.layers.filter(([key,i])=>mode==='auto'||i!==4||!['lash','outerTip','innerTip','down','lowerOuter'].includes(key))).map(([key,i,crisp])=>'<path d="'+P[key]+'" fill="'+roleColor(i)+'" opacity="'+(map?.87:crisp?.94:.79)+'"'+(!map&&!crisp?' filter="url(#'+uid+'b)"':'')+(map?' stroke="'+ink+'" stroke-width=".65" stroke-dasharray="2 2"':'')+'/>').join('');
+ return '<svg xmlns="http://www.w3.org/2000/svg" class="eye '+(hero?'hero-eye':'')+'" viewBox="0 0 280 150" role="img" aria-label="'+l.name+' placement, inner corner left"><defs><filter id="'+uid+'b" x="-25%" y="-40%" width="150%" height="180%"><feGaussianBlur stdDeviation="4"/></filter><clipPath id="'+uid+'c"><path d="'+eyePath+'"/></clipPath></defs><rect width="280" height="150" fill="'+skin+'"/><g transform="translate(0 '+dy+') skewY('+skew+') scale(1 '+sy+')">'+markup+'</g><path d="'+eyePath+'" fill="#fffaf8"/><g clip-path="url(#'+uid+'c)"><circle cx="139" cy="83" r="27" fill="none" stroke="#382c36" stroke-width="1.4"/><circle cx="139" cy="83" r="10" fill="none" stroke="#382c36" stroke-width="1.1"/></g><g fill="none" stroke="'+ink+'" stroke-linecap="round" stroke-linejoin="round"><path d="'+s.top+'" stroke-width="2.5"/><path d="'+s.bottom+'" stroke-width="1.5"/>'+(s.fold?'<path d="'+s.fold+'" stroke-width="1" opacity=".65"/>':'')+'<path d="M49 25 Q136 1 224 23" opacity=".42" stroke-width="1.1"/></g>'+linerMarkup(s,uid,mode,linerColor)+'</svg>';
 }
 function status(t){$('status').textContent=t}
 function palette(){
@@ -114,10 +169,12 @@ function palette(){
 const families=['All','Western glam','Douyin-inspired','Liner shapes','Placement basics','Retro Japanese-inspired','Creative'];
 function available(){return looks.map((l,i)=>i).filter(i=>family==='All'||looks[i].family===family)}
 function render(){
- const l=looks[selected];$('bigEye').innerHTML=chart(l,true);$('lookName').textContent=l.name;$('lookNote').textContent=l.note;
+ const l=looks[selected];$('bigEye').innerHTML=chart(l,true);$('lookName').textContent=l.name;$('lookNote').textContent=l.note+($('linerStyle').value==='auto'?'':' '+(liners.find(x=>x[0]===$('linerStyle').value)?.[2]||''));
  $('legend').innerHTML=[...new Set(l.layers.map(x=>x[1]))].sort().map(i=>'<div><span class="dot" style="background:'+roleColor(i)+'"></span>'+roles[i]+' · '+roleColor(i)+(i>=colors.length?' (reused)':'')+'</div>').join('');
  $('families').innerHTML=families.map(f=>'<button type="button" data-family="'+f+'" aria-pressed="'+(f===family)+'">'+f+'</button>').join('');
  $('families').querySelectorAll('button').forEach(b=>b.onclick=()=>{family=b.dataset.family;if(!available().includes(selected))selected=available()[0];render()});
+ if($('linerOnly').checked)$('legend').innerHTML='';
+ if(!['auto','none'].includes($('linerStyle').value))$('legend').innerHTML+='<div><span class="dot" style="background:'+$('linerColor').value+'"></span>'+linerNames[$('linerStyle').value]+' · '+$('linerColor').value+'</div>';
  const items=available();$('count').textContent=items.length+' looks';
  $('gallery').innerHTML=items.map(i=>'<button class="tile" type="button" data-look="'+i+'" aria-pressed="'+(i===selected)+'">'+chart(looks[i])+'<strong>'+looks[i].name+'</strong><span class="small">'+looks[i].family+'</span></button>').join('');
  $('gallery').querySelectorAll('button').forEach(b=>b.onclick=()=>{selected=Number(b.dataset.look);render();$('bigEye').scrollIntoView({block:'nearest',behavior:'smooth'})});
@@ -132,15 +189,17 @@ const luminance=c=>[1,3,5].reduce((sum,k,i)=>sum+parseInt(c.slice(k,k+2),16)*[.2
 $('sort').onclick=()=>{colors.sort((a,b)=>luminance(b)-luminance(a));palette();render()};
 function randomize(){const a=available().filter(i=>i!==selected);if(a.length)selected=a[Math.floor(Math.random()*a.length)];render()}
 $('random').onclick=randomize;$('randomAll').onclick=()=>{shuffle();randomize()};
-['eyeShape','tone','finish'].forEach(id=>$(id).onchange=render);
+function randomLiner(){const a=liners.slice(2).filter(l=>l[0]!==$('linerStyle').value);$('linerStyle').value=a[Math.floor(Math.random()*a.length)][0]}
+$('randomLiner').onclick=()=>{randomLiner();render()};$('randomCombo').onclick=()=>{randomLiner();randomize()};
+['eyeShape','tone','finish','linerStyle','linerOnly'].forEach(id=>$(id).onchange=render);$('linerColor').oninput=render;
 $('dropper').onclick=async()=>{if(!window.EyeDropper){$('photo').open=true;status('Screen eyedropper is unavailable in this browser. Upload a photo instead.');return}try{const r=await new EyeDropper().open();setColor(r.sRGBHex)}catch(e){status('Eyedropper canceled. You can also use a photo.')}};
 const canvas=$('sampleCanvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});let photoVersion=0;
 $('upload').onchange=e=>{const file=e.target.files[0];if(!file)return;const version=++photoVersion,url=URL.createObjectURL(file),im=new Image();im.onload=()=>{if(version===photoVersion){const scale=Math.min(1,1200/Math.max(im.width,im.height));canvas.width=Math.max(1,Math.round(im.width*scale));canvas.height=Math.max(1,Math.round(im.height*scale));ctx.drawImage(im,0,0,canvas.width,canvas.height);canvas.hidden=false;status('Tap a color in your photo.')}URL.revokeObjectURL(url)};im.onerror=()=>{URL.revokeObjectURL(url);if(version===photoVersion)status('This image could not be opened.')};im.src=url};
 canvas.onclick=e=>{const r=canvas.getBoundingClientRect();const x=Math.max(0,Math.min(canvas.width-1,Math.floor((e.clientX-r.left)*canvas.width/r.width))),y=Math.max(0,Math.min(canvas.height-1,Math.floor((e.clientY-r.top)*canvas.height/r.height)));const p=ctx.getImageData(x,y,1,1).data;setColor('#'+Array.from(p.slice(0,3),v=>v.toString(16).padStart(2,'0')).join(''))};
 let saved=[];try{const v=JSON.parse(localStorage.getItem('ksl-eye-planner-v1')||'[]');if(Array.isArray(v))saved=v.filter(x=>x&&Number.isInteger(x.i)&&looks[x.i]&&Array.isArray(x.c)&&x.c.length>=2&&x.c.length<=5&&x.c.every(validHex)&&Object.hasOwn(shapes,x.shape)&&['soft','map'].includes(x.finish)&&[...$('tone').options].some(o=>o.value===x.tone)).slice(0,30)}catch(e){}
 function persist(){try{localStorage.setItem('ksl-eye-planner-v1',JSON.stringify(saved))}catch(e){status('Browser storage unavailable; saved looks will last only until this page closes.')}}
-function showSaved(){const el=$('saved');el.replaceChildren();if(!saved.length){el.textContent='No saved looks yet.';return}saved.forEach((s,i)=>{const d=document.createElement('div'),b=document.createElement('button'),x=document.createElement('button');b.textContent=looks[s.i].name;b.onclick=()=>{selected=s.i;colors=s.c.slice();active=0;family='All';$('eyeShape').value=s.shape;$('tone').value=s.tone;$('finish').value=s.finish;palette();render()};x.textContent='×';x.setAttribute('aria-label','Remove '+looks[s.i].name);x.onclick=()=>{saved.splice(i,1);persist();showSaved()};d.append(b,x);el.append(d)})}
-$('save').onclick=()=>{saved.unshift({i:selected,c:colors.slice(),shape:$('eyeShape').value,tone:$('tone').value,finish:$('finish').value});saved=saved.slice(0,30);persist();showSaved()};
+function showSaved(){const el=$('saved');el.replaceChildren();if(!saved.length){el.textContent='No saved looks yet.';return}saved.forEach((s,i)=>{const d=document.createElement('div'),b=document.createElement('button'),x=document.createElement('button');b.textContent=looks[s.i].name;b.onclick=()=>{selected=s.i;colors=s.c.slice();active=0;family='All';$('eyeShape').value=s.shape;$('tone').value=s.tone;$('finish').value=s.finish;$('linerStyle').value=Object.hasOwn(linerNames,s.liner)?s.liner:'auto';$('linerColor').value=validHex(s.linerColor)?s.linerColor:'#33283b';$('linerOnly').checked=!!s.only;palette();render()};x.textContent='×';x.setAttribute('aria-label','Remove '+looks[s.i].name);x.onclick=()=>{saved.splice(i,1);persist();showSaved()};d.append(b,x);el.append(d)})}
+$('save').onclick=()=>{saved.unshift({i:selected,c:colors.slice(),shape:$('eyeShape').value,tone:$('tone').value,finish:$('finish').value,liner:$('linerStyle').value,linerColor:$('linerColor').value,only:$('linerOnly').checked});saved=saved.slice(0,30);persist();showSaved()};
 $('download').onclick=()=>{const svg=$('bigEye').querySelector('svg').cloneNode(true);svg.setAttribute('width','840');svg.setAttribute('height','450');const blob=new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=looks[selected].name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 palette();render();showSaved();
 </script></body></html>
