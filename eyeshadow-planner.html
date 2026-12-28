@@ -4,7 +4,7 @@
 :root{color-scheme:light dark;--bg:#faf7f8;--card:#fffdfd;--ink:#281d29;--muted:#685967;--line:#d8c9d2;--plum:#702d58;--blush:#f2e2eb;--sheet:#f6e8e2;font:100%/1.5 system-ui,sans-serif}@media(prefers-color-scheme:dark){:root{--bg:#1b161d;--card:#241e26;--ink:#f6ecf4;--muted:#cebcca;--line:#50434f;--plum:#ecafd6;--blush:#452a3c}}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}main,header,footer{width:min(1080px,92%);margin:auto}header{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:1rem 0;border-bottom:1px solid var(--line)}a{color:var(--plum)}header a{text-decoration:none}header strong{font:1.3rem Georgia,serif}nav{display:flex;gap:1rem;flex-wrap:wrap;font-size:.9rem}h1,h2,p{margin:0}h1{font:400 clamp(2.3rem,5vw,4rem)/1.1 Georgia,serif;margin:2rem 0 .5rem;letter-spacing:-.045em}h2{font:400 1.5rem Georgia,serif}p,.muted{color:var(--muted)}.intro{max-width:70ch;margin-bottom:1.2rem}.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem;margin-bottom:1rem}.row{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}.between{justify-content:space-between}.palette{display:grid;grid-template-columns:repeat(auto-fit,minmax(102px,1fr));gap:.6rem;margin:.75rem 0}.swatch{padding:.5rem;border:1px solid var(--line);border-radius:9px;min-width:0}.swatch.active{outline:2px solid var(--plum)}.swatch label{display:block;font-size:.8rem;font-weight:650;margin-bottom:.3rem}.swatch input[type=color]{display:block;width:100%;height:42px;padding:2px;border:0;background:transparent;cursor:pointer}.swatch input[type=text]{width:100%;border:0;background:none;color:var(--ink);font:.83rem ui-monospace,monospace;padding:4px;text-align:center}.swatch button{width:100%;font-size:.75rem;padding:.25rem;margin-top:.2rem}button,select,input[type=file]{font:inherit;font-size:.9rem;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:.55rem .8rem;cursor:pointer}button.primary,button[aria-pressed=true]{background:var(--blush);border-color:var(--plum);color:var(--plum);font-weight:650}button:hover{border-color:var(--plum)}button:disabled{opacity:.45;cursor:not-allowed}:focus-visible{outline:2px solid var(--plum);outline-offset:3px}.small{font-size:.82rem}.preview{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:1rem;align-items:center}.eye{width:100%;height:auto;display:block;background:var(--sheet);border-radius:8px}.hero-eye{max-height:260px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.7rem;margin-top:.8rem}.tile{text-align:left;padding:.45rem;display:grid;gap:.35rem;min-width:0}.tile strong{font-size:.88rem}.tile .small{color:var(--muted);font-size:.72rem;font-weight:400}.tile[aria-pressed=true]{outline:2px solid var(--plum);outline-offset:1px}.tile svg{pointer-events:none}.filters{margin:1rem 0 .4rem}.legend{display:grid;gap:.35rem;margin:.65rem 0}.legend div{display:flex;gap:.5rem;align-items:center;font-size:.83rem}.dot{width:16px;height:16px;border-radius:50%;border:1px solid #8887;flex:none}details{font-size:.9rem;margin-top:.8rem}summary{cursor:pointer;color:var(--plum);font-weight:600}#sampleCanvas{max-width:100%;max-height:280px;width:auto;height:auto;cursor:crosshair;display:block;margin:.6rem 0;border-radius:8px}#sampleCanvas[hidden]{display:none}input[type=file]{max-width:100%}.saved{display:flex;gap:.6rem;flex-wrap:wrap}.saved>div{display:flex;gap:.2rem}.status{min-height:1.3em;color:var(--muted);font-size:.82rem}footer{font-size:.8rem;color:var(--muted);padding:1rem 0 2rem}@media(max-width:570px){.preview{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:.8rem}.palette{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style></head><body>
 <header><strong><a href="./">Kryolan Shade Lab</a></strong><nav><a href="eye-shapes.html">Eye shape guide</a><a href="./#/shades">Shade finder</a><a href="olive.html">Olive skin</a></nav></header>
-<main><h1>Eyeshadow planner</h1><p class="intro">Pick the colors in your palette. Compare the same shades on different placements, or randomize your next look. All illustrations are original schematic eye outlines.</p>
+<main><h1>Eyeshadow planner</h1><p class="intro">Pick the colors in your palette. Compare the same shades on different placements, or randomize your next look. Original simulated eye illustrations, with a placement-map mode.</p>
 <section class="panel" aria-labelledby="paletteTitle"><div class="row between"><h2 id="paletteTitle">1. Your colors</h2><div class="row"><button id="add">+ Color</button><button id="remove">− Color</button><button id="reset">Reset</button></div></div>
 <p class="small">Choose 2–5 shadow colors plus an independent liner color. Edit the swatch or hex value. The palette order determines the role; shuffle to try different assignments.</p><div class="palette" id="palette"></div>
 <div class="row"><button id="dropper">Eyedropper</button><button id="shuffle">Shuffle colors</button><button id="sort">Order by lightness</button></div><details id="photo"><summary>Pick colors from a palette photo</summary><p class="small">Choose a swatch slot, upload a photo, then tap a pixel. Photos stay in your browser.</p><input id="upload" type="file" accept="image/*" aria-label="Upload palette photo"><canvas id="sampleCanvas" hidden aria-label="Palette photo for color sampling"></canvas></details><p id="status" class="status" role="status"></p></section>
@@ -126,65 +126,146 @@ const liners=[
 const linerNames=Object.fromEntries(liners.map(([id,name])=>[id,name]));
 $('linerStyle').innerHTML=liners.map(([id,name])=>'<option value="'+id+'">'+name+'</option>').join('');
 // Split the actual quadratic eye boundary so liner hugs every supported outline.
-function quadPart(path,a,b){
- const [x0,y0,x1,y1,x2,y2]=path.match(/-?\d+(?:\.\d+)?/g).map(Number);
- const point=t=>[(1-t)**2*x0+2*(1-t)*t*x1+t*t*x2,(1-t)**2*y0+2*(1-t)*t*y1+t*t*y2];
- const start=point(a),end=point(b),control=[start[0]+(b-a)*((1-a)*(x1-x0)+a*(x2-x1)),start[1]+(b-a)*((1-a)*(y1-y0)+a*(y2-y1))];
- return 'M'+start.join(' ')+' Q'+control.join(' ')+' '+end.join(' ');
-}
+// Every liner is drawn against the same cubic eyelid geometry as the eye.
+// The filled ribbons taper along the actual lash edge; wings have independent silhouettes.
+const fmt=p=>p.map(x=>Number(x.toFixed(2))).join(' ');
+function samples(path,a=0,b=1,n=24){return Array.from({length:n+1},(_,i)=>pointOn(path,a+(b-a)*i/n))}
+function poly(pts){return 'M'+pts.map(fmt).join(' L')+'Z'}
+function curvePart(path,a,b,n=20){return 'M'+samples(path,a,b,n).map(fmt).join(' L')}
 function linerMarkup(s,uid,mode,color){
  if(mode==='auto'||mode==='none'||!Object.hasOwn(linerNames,mode))return '';
- const [ix,iy,,,ox,oy]=s.top.match(/-?\d+(?:\.\d+)?/g).map(Number);
- const start=quadPart(s.top,.54,1);
+ const [ix,iy]=pointOn(s.top,0),[ox,oy]=pointOn(s.top,1);
  const stroke=(d,w,opacity=1,soft=false)=>'<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+w+'" opacity="'+opacity+'" stroke-linecap="round" stroke-linejoin="round"'+(soft?' filter="url(#'+uid+'b)"':'')+'/>';
  const fill=(d,opacity=1,soft=false)=>'<path d="'+d+'" fill="'+color+'" opacity="'+opacity+'"'+(soft?' filter="url(#'+uid+'b)"':'')+'/>';
- const wedge=(dx,dy,h)=>'M'+(ox-47)+' '+(oy-14)+' Q'+(ox-18)+' '+(oy-6-h)+' '+(ox+dx)+' '+(oy+dy)+' Q'+(ox+6)+' '+(oy+4)+' '+(ox-16)+' '+(oy-4)+'Z';
- const lower=quadPart(s.bottom,.04,.63),upper=stroke(s.top,3.4),outer=stroke(start,4.7),thin=stroke(s.top,2);
- const inner=fill('M'+(ix+19)+' '+(iy-8)+' L'+(ix-9)+' '+(iy+3)+' L'+(ix+17)+' '+(iy+3)+'Z');
- if(mode==='tight')return thin;
- if(mode==='natural')return upper+fill(wedge(15,-3,3))+stroke(lower,3,.55,true);
- if(mode==='korean')return upper+fill(wedge(24,-11,3))+stroke(quadPart(s.bottom,.08,.55),3,.62,true);
- if(mode==='triangle')return upper+fill(wedge(26,-13,12))+stroke(lower,3.8,.85)+inner;
- if(mode==='round')return upper+outer+stroke(s.bottom,3.2)+stroke('M'+(ox-9)+' '+(oy-7)+' Q'+(ox+13)+' '+oy+' '+(ox-11)+' '+(oy+9),6)+inner;
- if(mode==='puppy')return upper+stroke('M'+(ox-18)+' '+(oy-6)+' Q'+(ox+5)+' '+(oy+5)+' '+(ox+6)+' '+(oy+15),5,.83)+stroke(lower,4,.75,true);
- if(mode==='brownwing')return upper+fill(wedge(12,-9,8),.86)+fill(wedge(12,-9,8),.45,true);
- if(mode==='cat')return upper+fill(wedge(24,-25,7));
- if(mode==='siren')return thin+fill(wedge(26,-17,5))+inner+stroke(quadPart(s.bottom,0,.35),2.5);
- if(mode==='retro')return stroke(s.top,9,.65,true)+stroke(s.bottom,8,.65,true)+outer+stroke(s.bottom,2.7)+fill(wedge(12,-9,4))+inner;
- const lowStart=pointOn(s.bottom,.08),lowMid=pointOn(s.bottom,.30);
- const point=(x,y)=>x+' '+y;
- const hook='M'+point(ox-28,oy-10)+' L'+point(ox+26,oy-13)+' Q'+point(ox+15,oy+8)+' '+point(ox-8,oy+21)+' L'+point(ox+4,oy+3)+'Z';
- const wrap='M'+point(ox-42,oy-12)+' Q'+point(ox-4,oy-8)+' '+point(ox+25,oy-19)+' Q'+point(ox+16,oy+12)+' '+point(lowMid[0],lowMid[1]+6)+' L'+point(lowMid[0],lowMid[1]-1)+' Q'+point(ox-7,oy+8)+' '+point(ox-42,oy-12)+'Z';
- if(mode==='fish')return upper+fill(wedge(23,-13,4))+fill('M'+point(lowStart[0]-11,lowStart[1])+' Q'+point(ox+3,oy+4)+' '+point(ox+19,oy+12)+' L'+point(lowStart[0],lowStart[1]+4)+'Z');
- if(mode==='invhook')return upper+fill(hook)+inner;
- if(mode==='foxlong')return thin+fill(wedge(29,-10,3))+inner;
- if(mode==='droop')return upper+fill(wedge(23,6,5))+stroke(lower,3,.45,true);
- if(mode==='fullwing'||mode==='spikedwing'){
-  let spikes='';
-  if(mode==='spikedwing')for(const t of [.13,.29,.45]){const [x,y]=pointOn(s.bottom,t);spikes+=fill('M'+point(x-4,y)+' L'+point(x+9,y+12)+' L'+point(x+4,y-1)+'Z')}
-  return upper+fill(wrap)+stroke(s.bottom,4.8)+inner+spikes;
+ // Ribbon lies mostly outside the globe, tapering at the inner corner.
+ function ribbon(path,a,b,weight,side,profile){
+  const pts=samples(path,a,b,36),edges=pts.map(([x,y],i)=>[x,y+side*weight*profile(i/36)]);
+  return fill(poly([...edges,...pts.slice().reverse()]));
  }
- if(mode==='openlower')return thin+fill(wedge(22,-5,3))+stroke('M'+point(lowMid[0]-16,lowMid[1]+7)+' Q'+point(ox-6,oy+13)+' '+point(ox+13,oy+3),2.8,.8)+inner;
- if(mode==='web')return upper+fill(wedge(20,-16,7))+fill('M'+point(lowMid[0]-8,lowMid[1]+3)+' L'+point(ox+5,oy+7)+' L'+point(ox-10,oy+15)+'Z');
- if(mode==='graphic')return upper+fill(wedge(22,-22,5))+stroke('M'+(ox-65)+' '+(oy-30)+' Q'+(ox-25)+' '+(oy-43)+' '+(ox+19)+' '+(oy-28),2.7);
+ const tapered=t=>.12+.88*Math.sin(Math.PI*Math.pow(t,.83)/1.33);
+ const upper=(w=3.4)=>ribbon(s.top,.015,1,w,-1,tapered);
+ const lower=(w=2.6,end=.91)=>ribbon(s.bottom,0,end,w,1,t=>.20+.80*Math.sin(Math.PI*t));
+ const softLower=(w=4,end=.60)=>stroke(curvePart(s.bottom,.02,end),w,.52,true);
+ // The return edge follows the outermost portion of the actual upper eyelid.
+ function wing(length,lift,thickness,start=.70,curv=.35){
+  const a=pointOn(s.top,start),b=pointOn(s.top,.89),tip=[ox+length,oy+lift];
+  const returnPts=samples(s.top,start,1,14).reverse();
+  const d='M'+fmt([a[0],a[1]-thickness*.26])+
+   ' C'+fmt([b[0]-7,b[1]-thickness])+' '+fmt([ox+length*.42,oy+lift*curv-thickness*.6])+' '+fmt(tip)+
+   ' Q'+fmt([ox+length*.26,oy+Math.max(1,lift*.30)+thickness*.28])+' '+fmt([ox,oy])+
+   ' L'+returnPts.slice(1).map(fmt).join(' L')+'Z';
+  return fill(d);
+ }
+ function innerPoint(){
+  const a=pointOn(s.top,.09),b=pointOn(s.bottom,.93);
+  return fill('M'+fmt(a)+' Q'+fmt([ix+1,iy-2])+' '+fmt([ix-8,iy+5])+' Q'+fmt([ix+4,iy+3])+' '+fmt(b)+' L'+fmt([ix,iy])+'Z');
+ }
+ function surround(length,lift,thickness,spiked=false){
+  const tip=[ox+length,oy+lift],base=pointOn(s.bottom,.23),edge=samples(s.bottom,0,.23,16).reverse();
+  const bridge=fill('M'+fmt([ox,oy])+' L'+fmt(tip)+' Q'+fmt([ox+length*.37,oy+18])+' '+fmt([base[0],base[1]+thickness*.45])+' L'+fmt(base)+' L'+edge.slice(1).map(fmt).join(' L')+'Z');
+  let spikes='';
+  if(spiked)for(const t of [.13,.29,.45]){const [x,y]=pointOn(s.bottom,t);spikes+=fill(poly([[x-3,y],[x+7,y+11],[x+3,y+1]]))}
+  return upper(4.2)+wing(length,lift,thickness,.62)+bridge+lower(4.1,.98)+innerPoint()+spikes;
+ }
+ if(mode==='tight')return upper(1.8);
+ if(mode==='natural')return upper(3.2)+wing(14,-5,3,.78)+softLower(3.5);
+ if(mode==='korean')return upper(3.1)+wing(25,-8,3,.76)+softLower(3,.52);
+ if(mode==='triangle')return upper(4.5)+wing(25,-10,12,.62)+lower(2.7,.55)+innerPoint();
+ if(mode==='round')return upper(4.2)+lower(3.7,.98)+stroke('M'+fmt(pointOn(s.top,.95))+' Q'+fmt([ox+8,oy])+' '+fmt(pointOn(s.bottom,.10)),5.2)+innerPoint();
+ if(mode==='puppy')return upper(3.1)+wing(9,10,5,.77)+softLower(4,.65);
+ if(mode==='brownwing')return upper(3.2)+wing(14,-5,8,.72)+softLower(3,.44);
+ if(mode==='cat')return upper(4)+wing(24,-23,8,.68,.45);
+ if(mode==='siren')return upper(2.5)+wing(29,-14,5,.72)+innerPoint()+lower(2,.42);
+ if(mode==='retro')return stroke(s.top,9,.55,true)+stroke(s.bottom,8,.45,true)+upper(4)+wing(16,-7,5,.70)+lower(2.8,.97)+innerPoint();
+ if(mode==='fish'){
+  const a=pointOn(s.bottom,.19),b=pointOn(s.bottom,.04),tip=[ox+21,oy+11];
+  return upper(3.4)+wing(26,-14,5,.71)+fill('M'+fmt(a)+' Q'+fmt([ox+1,oy+7])+' '+fmt(tip)+' Q'+fmt([ox+3,oy+4])+' '+fmt(b)+'Z');
+ }
+ if(mode==='invhook'){
+  const tip=[ox+25,oy-11],b=pointOn(s.bottom,.10);
+  return upper(4)+wing(25,-11,9,.66)+fill('M'+fmt(tip)+' Q'+fmt([ox+18,oy+12])+' '+fmt([b[0]-3,b[1]+12])+' Q'+fmt([ox+3,oy+8])+' '+fmt([ox+4,oy+1])+'Z')+innerPoint();
+ }
+ if(mode==='foxlong')return upper(3.3)+wing(32,-12,5,.71)+innerPoint();
+ if(mode==='droop')return upper(3.7)+wing(22,7,6,.72)+softLower(3.5);
+ if(mode==='fullwing')return surround(26,-18,11);
+ if(mode==='spikedwing')return surround(27,-19,11,true);
+ if(mode==='openlower'){
+  const a=pointOn(s.bottom,.38),b=pointOn(s.bottom,.12);
+  return upper(2.9)+wing(22,-6,4,.74)+stroke('M'+fmt([a[0],a[1]+5])+' Q'+fmt([b[0]+3,b[1]+12])+' '+fmt([ox+11,oy+5]),2.2,.8)+innerPoint();
+ }
+ if(mode==='web'){
+  const a=pointOn(s.bottom,.19),b=pointOn(s.bottom,.06);
+  return upper(4)+wing(22,-13,9,.67)+fill(poly([a,[ox+7,oy+6],[b[0],b[1]+5]]));
+ }
+ if(mode==='graphic'){
+  const a=pointOn(s.top,.63),b=pointOn(s.top,.90);
+  return upper(3.3)+wing(24,-21,5,.72)+stroke('M'+fmt([a[0],a[1]-12])+' Q'+fmt([b[0],b[1]-25])+' '+fmt([ox+18,oy-26]),2.1);
+ }
  return '';
 }
+// Anatomical simulations, not images of a real person. Corners, upper arch,
+// lower arch and crease differ independently, instead of skewing the entire eye.
 const shapes={
- almond:{top:'M34 88 Q132 33 246 80',bottom:'M246 80 Q140 135 34 88',fold:'M46 70 Q136 22 235 63'},
- round:{top:'M34 88 Q137 8 246 80',bottom:'M246 80 Q140 153 34 88',fold:'M45 55 Q136 5 235 51'},
- hoodedDown:{top:'M34 82 Q127 30 246 88',bottom:'M246 88 Q145 139 34 82',fold:'M45 72 Q132 40 235 79'},
- hooded:{top:'M34 88 Q132 45 246 80',bottom:'M246 80 Q140 134 34 88',fold:'M44 76 Q137 48 236 72'},
- mono:{top:'M34 88 Q132 47 246 80',bottom:'M246 80 Q140 129 34 88',fold:''},
- down:{top:'M34 79 Q132 25 246 92',bottom:'M246 92 Q140 138 34 79',fold:'M45 62 Q136 15 235 75'},
- up:{top:'M34 95 Q132 32 246 68',bottom:'M246 68 Q140 132 34 95',fold:'M46 77 Q136 21 235 51'}
+ almond:{top:'M43 91 C84 34 165 29 246 83',bottom:'M246 83 C207 121 97 132 43 91',fold:'M52 76 C96 15 173 13 236 67'},
+ round:{top:'M43 91 C79 18 175 15 246 85',bottom:'M246 85 C207 138 95 145 43 91',fold:'M53 71 C90 4 176 4 237 66'},
+ hoodedDown:{top:'M43 89 C85 35 166 36 246 94',bottom:'M246 94 C206 130 98 132 43 89',fold:'M55 75 C95 29 172 35 235 83'},
+ hooded:{top:'M43 91 C86 37 167 32 246 85',bottom:'M246 85 C207 121 97 132 43 91',fold:'M54 77 C98 30 170 28 235 74'},
+ mono:{top:'M43 91 C85 41 168 36 246 85',bottom:'M246 85 C205 117 97 130 43 91',fold:''},
+ down:{top:'M43 84 C87 25 168 39 246 97',bottom:'M246 97 C209 134 97 135 43 84',fold:'M53 69 C96 9 177 24 237 79'},
+ up:{top:'M43 98 C84 42 166 24 246 73',bottom:'M246 73 C207 116 98 135 43 98',fold:'M53 82 C93 24 177 8 236 57'}
 };
 let colors=defaults.slice(0,3), active=0, family='All',selected=0,serial=0;
 const validHex=v=>/^#[0-9a-f]{6}$/i.test(v);
 const roleColor=i=>colors[i]||colors[i===3?0:colors.length-1];
 function pointOn(path,t){
- const [x0,y0,x1,y1,x2,y2]=path.match(/-?\d+(?:\.\d+)?/g).map(Number),u=1-t;
+ const n=path.match(/-?\d+(?:\.\d+)?/g).map(Number),u=1-t;
+ if(n.length===8){const [x0,y0,x1,y1,x2,y2,x3,y3]=n;return [u*u*u*x0+3*u*u*t*x1+3*u*t*t*x2+t*t*t*x3,u*u*u*y0+3*u*u*t*y1+3*u*t*t*y2+t*t*t*y3]}
+ const [x0,y0,x1,y1,x2,y2]=n;
  return [u*u*x0+2*u*t*x1+t*t*x2,u*u*y0+2*u*t*y1+t*t*y2];
 }
+const reference={top:'M34 88 Q132 33 246 80',bottom:'M246 80 Q140 135 34 88'};
+function curveY(path,x){
+ const start=pointOn(path,0),end=pointOn(path,1),ascending=start[0]<end[0];
+ const min=Math.min(start[0],end[0]),max=Math.max(start[0],end[0]);
+ if(x<=min)return (ascending?start:end)[1];
+ if(x>=max)return (ascending?end:start)[1];
+ let a=0,b=1;for(let j=0;j<18;j++){const m=(a+b)/2,p=pointOn(path,m);if((p[0]<x)===ascending)a=m;else b=m}
+ return pointOn(path,(a+b)/2)[1];
+}
+// Remap each original shadow outline to the local upper/lower lid landmarks.
+// Sampling the original curves before warping avoids distorted skewed masks.
+function warpPoint(x,y,s){
+ const nx=43+(x-34)*203/212,rt=curveY(reference.top,x),rb=curveY(reference.bottom,x),
+  nt=curveY(s.top,nx),nb=curveY(s.bottom,nx);
+ let ny;
+ if(y<rt)ny=nt+(y-rt)*1.03;
+ else if(y>rb)ny=nb+(y-rb)*1.05;
+ else ny=nt+(y-rt)*((nb-nt)/Math.max(1,rb-rt));
+ return [nx,ny];
+}
+const warpCache=new Map();
+function warpedPath(key,shape){
+ const cacheKey=shape+':'+key;if(warpCache.has(cacheKey))return warpCache.get(cacheKey);
+ const s=shapes[shape],d=P[key],tokens=d.match(/[MQLCZ]|-?\d+(?:\.\d+)?/g);
+ let i=0,p=[0,0],first=[0,0],out='';
+ const read=()=>[Number(tokens[i++]),Number(tokens[i++])],append=(cmd,pt)=>{out+=cmd+fmt(warpPoint(...pt,s))+' '};
+ while(i<tokens.length){
+  const cmd=tokens[i++];
+  if(cmd==='M'){p=read();first=p;append('M',p)}
+  else if(cmd==='L'||cmd==='Q'||cmd==='C'){
+   const start=p,pts=cmd==='L'?[read()]:cmd==='Q'?[read(),read()]:[read(),read(),read()];
+   for(let j=1;j<=14;j++){const t=j/14,u=1-t;const q=[0,1].map(k=>cmd==='L'?u*start[k]+t*pts[0][k]:cmd==='Q'?u*u*start[k]+2*u*t*pts[0][k]+t*t*pts[1][k]:u*u*u*start[k]+3*u*u*t*pts[0][k]+3*u*t*t*pts[1][k]+t*t*t*pts[2][k]);append('L',q)}
+   p=pts.at(-1);
+  }else if(cmd==='Z'){out+='Z ';p=first}else throw Error('Unsupported shadow command '+cmd);
+ }
+ warpCache.set(cacheKey,out);return out;
+}
+// The lash gradient and mobile lid need an outer boundary above the old lash curve.
+P.lash='M34 88 Q132 15 246 80 Q132 35 34 88Z';
+P.lid='M34 88 Q132 4 246 80 Q132 35 34 88Z';
+P.cut='M34 88 Q132 3 246 80 Q132 35 34 88Z';
+P.half='M34 88 Q91 16 152 38 Q169 47 170 56 L152 62 Q87 58 34 88Z';
+P.full='M30 89 Q73 24 134 28 Q203 24 253 75 Q216 92 149 74 Q76 60 30 89Z';
 function lashStrokes(s){
  let out='';
  const upper=$('upperLash').value,lower=$('lowerLash').value;
@@ -203,7 +284,7 @@ function lashStrokes(s){
 function browStrokes(){
  let out='';
  for(let i=0;i<31;i++){
-  const t=i/30,x=51+172*t,y=27-13*Math.sin(Math.PI*t)-5*t,len=4.8*(1-.65*t);
+  const t=i/30,x=50+184*t,y=28-17*Math.sin(Math.PI*t)-4*t,len=7.4*(1-.72*t);
   out+='<path d="M'+x.toFixed(2)+' '+y.toFixed(2)+' q3 -4 7 '+(-len).toFixed(2)+'" stroke-width=".65" opacity="'+(.32+.22*Math.sin(t*Math.PI)).toFixed(2)+'"/>';
  }
  return out;
@@ -211,24 +292,23 @@ function browStrokes(){
 function chart(l,hero=false,linerOverride=null){
  const uid='eye'+(++serial),s=shapes[$('eyeShape').value],skin=$('tone').value,map=$('finish').value==='map';
  const dark=parseInt(skin.slice(1,3),16)<165,ink=dark?'#eed3c5':'#60493f',lashInk='#302426';
- const eyePath=s.top+' '+s.bottom.slice(s.bottom.indexOf('Q'))+'Z';
- const offsets={almond:[0,1],round:[-3,1.12],hooded:[8,.86],hoodedDown:[5,.9],mono:[9,.84],down:[0,1],up:[0,1]};
- const [dy,sy]=offsets[$('eyeShape').value],skew=['down','hoodedDown'].includes($('eyeShape').value)?3.5:$('eyeShape').value==='up'?-3.5:0;
+ const eyePath=s.top+' '+s.bottom.slice(s.bottom.indexOf('C'))+'Z';
  const mode=linerOverride??$('linerStyle').value, linerColor=$('linerColor').value, only=$('linerOnly').checked;
  const iris=$('irisColor').value||'#77634f',topCenter=pointOn(s.top,.5),bottomCenter=pointOn(s.bottom,.5);
- const cx=139,cy=(topCenter[1]+bottomCenter[1])/2,rad=28;
- const markup=(only?[]:l.layers.filter(([key,i])=>mode==='auto'||i!==4||!['lash','outerTip','innerTip','down','lowerOuter'].includes(key))).map(([key,i,crisp])=>'<path d="'+P[key]+'" fill="'+roleColor(i)+'" opacity="'+(map?.87:crisp?.94:.79)+'"'+(!map&&!crisp?' filter="url(#'+uid+'b)"':'')+(map?' stroke="'+ink+'" stroke-width=".65" stroke-dasharray="2 2"':'')+'/>').join('');
+ const cx=(topCenter[0]+bottomCenter[0])/2,cy=(topCenter[1]+bottomCenter[1])/2-2,rad=39;
+ const markup=(only?[]:l.layers.filter(([key,i])=>mode==='auto'||i!==4||!['lash','outerTip','innerTip','down','lowerOuter'].includes(key))).map(([key,i,crisp])=>'<path d="'+warpedPath(key,$('eyeShape').value)+'" fill="'+roleColor(i)+'" opacity="'+(map?.87:crisp?.94:.79)+'"'+(!map&&!crisp?' filter="url(#'+uid+'b)"':'')+(map?' stroke="'+ink+'" stroke-width=".65" stroke-dasharray="2 2"':'')+'/>').join('');
  let fibers='';
  for(let i=0;i<72;i++){
-  const a=i*Math.PI/36,inner=10+(i%5)*.8,outer=25-(i%7)*.45,a2=a+.055;
-  fibers+='<path d="M'+(cx+inner*Math.cos(a)).toFixed(2)+' '+(cy+inner*Math.sin(a)).toFixed(2)+' Q'+(cx+19*Math.cos(a2)).toFixed(2)+' '+(cy+19*Math.sin(a2)).toFixed(2)+' '+(cx+outer*Math.cos(a)).toFixed(2)+' '+(cy+outer*Math.sin(a)).toFixed(2)+'" stroke="'+(i%3===0?'#fff1cb':'#251f23')+'" opacity="'+(i%3===0?.28:.3)+'" stroke-width=".65" fill="none"/>';
+  const a=i*Math.PI/36,inner=15+(i%5)*1.1,outer=36-(i%7)*.55,a2=a+.055;
+  fibers+='<path d="M'+(cx+inner*Math.cos(a)).toFixed(2)+' '+(cy+inner*Math.sin(a)).toFixed(2)+' Q'+(cx+26*Math.cos(a2)).toFixed(2)+' '+(cy+26*Math.sin(a2)).toFixed(2)+' '+(cx+outer*Math.cos(a)).toFixed(2)+' '+(cy+outer*Math.sin(a)).toFixed(2)+'" stroke="'+(i%3===0?'#fff1cb':'#251f23')+'" opacity="'+(i%3===0?.28:.3)+'" stroke-width=".65" fill="none"/>';
  }
  const [ix,iy]=pointOn(s.top,0);
  const defs='<defs><filter id="'+uid+'b" x="-35%" y="-60%" width="170%" height="220%"><feGaussianBlur stdDeviation="3.5"/></filter><clipPath id="'+uid+'c"><path d="'+eyePath+'"/></clipPath><radialGradient id="'+uid+'iris"><stop stop-color="#382a2a"/><stop offset=".43" stop-color="'+iris+'"/><stop offset=".78" stop-color="'+iris+'"/><stop offset="1" stop-color="#30292a"/></radialGradient><linearGradient id="'+uid+'white" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#a79b9d"/><stop offset=".33" stop-color="#f3ebea"/><stop offset=".72" stop-color="#fffaf5"/><stop offset="1" stop-color="#d8b5af"/></linearGradient><radialGradient id="'+uid+'skin"><stop stop-color="#fff3e4" stop-opacity=".20"/><stop offset="1" stop-color="#70443a" stop-opacity=".08"/></radialGradient></defs>';
- const base='<rect width="280" height="150" fill="'+skin+'"/>'+(!map?'<rect width="280" height="150" fill="url(#'+uid+'skin)"/><path d="'+s.bottom+'" fill="none" stroke="#875a52" opacity=".20" stroke-width="13" filter="url(#'+uid+'b)"/>'+(s.fold?'<path d="'+s.fold+'" fill="none" stroke="#80554d" opacity=".26" stroke-width="5" filter="url(#'+uid+'b)"/>':''):'');
- const globe='<path d="'+eyePath+'" fill="'+(map?'#fffaf8':'url(#'+uid+'white)')+'"/><g clip-path="url(#'+uid+'c)"><ellipse cx="'+(ix+3)+'" cy="'+iy+'" rx="12" ry="9" fill="#b97673" opacity=".65"/><circle cx="'+cx+'" cy="'+cy+'" r="'+rad+'" fill="'+(map?'#fffaf8':'url(#'+uid+'iris)')+'" stroke="#493b3b" stroke-width="1.4"/>'+(!map?fibers:'')+'<circle cx="'+cx+'" cy="'+cy+'" r="10.8" fill="'+(map?'none':'#211b21')+'" stroke="#382c36" stroke-width="1"/>'+(!map?'<ellipse cx="'+(cx-8)+'" cy="'+(cy-9)+'" rx="6" ry="4.3" fill="#fff" opacity=".87"/><circle cx="'+(cx+9)+'" cy="'+(cy+5)+'" r="1.8" fill="#fff" opacity=".7"/><path d="'+s.top+'" fill="none" stroke="#38272c" stroke-width="7" opacity=".28" filter="url(#'+uid+'b)"/>':'')+'</g>';
- const anatomy='<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+s.top+'" stroke="'+lashInk+'" stroke-width="'+(map?2:2.4)+'"/><path d="'+s.bottom+'" stroke="'+(map?ink:'#8f665e')+'" stroke-width="1.25"/>'+(s.fold?'<path d="'+s.fold+'" stroke="'+ink+'" stroke-width=".9" opacity=".55"/>':'')+'<g stroke="'+ink+'">'+browStrokes()+'</g>'+(!map?'<g color="'+lashInk+'" stroke="'+lashInk+'">'+lashStrokes(s)+'</g>':'')+'</g>';
- return '<svg xmlns="http://www.w3.org/2000/svg" class="eye '+(hero?'hero-eye':'')+'" viewBox="0 0 280 150" role="img" aria-label="'+l.name+' placement, inner corner left">'+defs+base+'<g transform="translate(0 '+dy+') skewY('+skew+') scale(1 '+sy+')">'+markup+'</g>'+globe+anatomy+linerMarkup(s,uid,mode,linerColor)+'</svg>';
+ const base='<rect width="300" height="170" fill="'+skin+'"/>'+(!map?'<rect width="300" height="170" fill="url(#'+uid+'skin)"/><path d="'+s.bottom+'" fill="none" stroke="#875a52" opacity=".20" stroke-width="13" filter="url(#'+uid+'b)"/>'+(s.fold?'<path d="'+s.fold+'" fill="none" stroke="#80554d" opacity=".26" stroke-width="5" filter="url(#'+uid+'b)"/>':''):'');
+ const globe='<path d="'+eyePath+'" fill="'+(map?'#fffaf8':'url(#'+uid+'white)')+'"/><g clip-path="url(#'+uid+'c)"><ellipse cx="'+(ix+3)+'" cy="'+iy+'" rx="12" ry="9" fill="#b97673" opacity=".65"/><circle cx="'+cx+'" cy="'+cy+'" r="'+rad+'" fill="'+(map?'#fffaf8':'url(#'+uid+'iris)')+'" stroke="#493b3b" stroke-width="1.4"/>'+(!map?fibers:'')+'<circle cx="'+cx+'" cy="'+cy+'" r="14.8" fill="'+(map?'none':'#211b21')+'" stroke="#382c36" stroke-width="1"/>'+(!map?'<ellipse cx="'+(cx-8)+'" cy="'+(cy-9)+'" rx="6" ry="4.3" fill="#fff" opacity=".87"/><circle cx="'+(cx+9)+'" cy="'+(cy+5)+'" r="1.8" fill="#fff" opacity=".7"/><path d="'+s.top+'" fill="none" stroke="#38272c" stroke-width="7" opacity=".28" filter="url(#'+uid+'b)"/>':'')+'</g>';
+ const waterline=!map?'<path d="'+curvePart(s.bottom,.07,.92)+'" fill="none" stroke="#d5a8a0" stroke-width="2.7" opacity=".8"/><path d="'+curvePart(s.bottom,.14,.85)+'" transform="translate(0 5)" fill="none" stroke="'+ink+'" stroke-width=".65" opacity=".32"/>':'';
+ const anatomy=waterline+'<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+s.top+'" stroke="'+lashInk+'" stroke-width="'+(map?2:2.4)+'"/><path d="'+s.bottom+'" stroke="'+(map?ink:'#8f665e')+'" stroke-width="1.25"/>'+(s.fold?'<path d="'+s.fold+'" stroke="'+ink+'" stroke-width=".9" opacity=".55"/>':'')+'<g stroke="'+ink+'">'+(!map?'<path d="M50 27 C96 2 166 1 239 23" stroke-width="5" opacity=".16" filter="url(#'+uid+'b)"/>':'')+browStrokes()+'</g>'+(!map?'<g color="'+lashInk+'" stroke="'+lashInk+'">'+lashStrokes(s)+'</g>':'')+'</g>';
+ return '<svg xmlns="http://www.w3.org/2000/svg" class="eye '+(hero?'hero-eye':'')+'" viewBox="0 0 300 170" role="img" aria-label="'+l.name+' placement, inner corner left">'+defs+base+'<g>'+markup+'</g>'+globe+anatomy+linerMarkup(s,uid,mode,linerColor)+'</svg>';
 }
 function status(t){$('status').textContent=t}
 function palette(){
@@ -293,6 +373,6 @@ let saved=[];try{const v=JSON.parse(localStorage.getItem('ksl-eye-planner-v1')||
 function persist(){try{localStorage.setItem('ksl-eye-planner-v1',JSON.stringify(saved))}catch(e){status('Browser storage unavailable; saved looks will last only until this page closes.')}}
 function showSaved(){const el=$('saved');el.replaceChildren();if(!saved.length){el.textContent='No saved looks yet.';return}saved.forEach((s,i)=>{const d=document.createElement('div'),b=document.createElement('button'),x=document.createElement('button');b.textContent=looks[s.i].name;b.onclick=()=>{selected=s.i;colors=s.c.slice();active=0;family='All';$('eyeShape').value=s.shape;$('tone').value=s.tone;$('finish').value=s.finish;$('irisColor').value=[...$('irisColor').options].some(o=>o.value===s.iris)?s.iris:'#77634f';$('linerStyle').value=Object.hasOwn(linerNames,s.liner)?s.liner:'auto';$('linerColor').value=validHex(s.linerColor)?s.linerColor:'#33283b';$('linerOnly').checked=!!s.only;for(const [id,v] of [['upperLash',s.upper],['lowerLash',s.lower]])$(id).value=[...$(id).options].some(o=>o.value===v)?v:'natural';palette();render()};x.textContent='×';x.setAttribute('aria-label','Remove '+looks[s.i].name);x.onclick=()=>{saved.splice(i,1);persist();showSaved()};d.append(b,x);el.append(d)})}
 $('save').onclick=()=>{saved.unshift({i:selected,c:colors.slice(),shape:$('eyeShape').value,tone:$('tone').value,finish:$('finish').value,iris:$('irisColor').value,liner:$('linerStyle').value,linerColor:$('linerColor').value,only:$('linerOnly').checked,upper:$('upperLash').value,lower:$('lowerLash').value});saved=saved.slice(0,30);persist();showSaved()};
-$('download').onclick=()=>{const svg=$('bigEye').querySelector('svg').cloneNode(true);svg.setAttribute('width','840');svg.setAttribute('height','450');const blob=new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=looks[selected].name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+$('download').onclick=()=>{const svg=$('bigEye').querySelector('svg').cloneNode(true);svg.setAttribute('width','900');svg.setAttribute('height','510');const blob=new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=looks[selected].name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 palette();render();showSaved();
 </script></body></html>
